@@ -988,6 +988,24 @@ class $TimetableSlotsTable extends TimetableSlots
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _detailMeta = const VerificationMeta('detail');
+  @override
+  late final GeneratedColumn<String> detail = GeneratedColumn<String>(
+    'detail',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _roomMeta = const VerificationMeta('room');
   @override
   late final GeneratedColumn<String> room = GeneratedColumn<String>(
@@ -1091,6 +1109,8 @@ class $TimetableSlotsTable extends TimetableSlots
     dayOfWeek,
     startTimeMinutes,
     endTimeMinutes,
+    title,
+    detail,
     room,
     slotType,
     weekParity,
@@ -1154,6 +1174,18 @@ class $TimetableSlotsTable extends TimetableSlots
       );
     } else if (isInserting) {
       context.missing(_endTimeMinutesMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    }
+    if (data.containsKey('detail')) {
+      context.handle(
+        _detailMeta,
+        detail.isAcceptableOrUnknown(data['detail']!, _detailMeta),
+      );
     }
     if (data.containsKey('room')) {
       context.handle(
@@ -1237,6 +1269,14 @@ class $TimetableSlotsTable extends TimetableSlots
         DriftSqlType.int,
         data['${effectivePrefix}end_time_minutes'],
       )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      ),
+      detail: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}detail'],
+      ),
       room: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}room'],
@@ -1284,6 +1324,8 @@ class TimetableSlot extends DataClass implements Insertable<TimetableSlot> {
   final int dayOfWeek;
   final int startTimeMinutes;
   final int endTimeMinutes;
+  final String? title;
+  final String? detail;
   final String? room;
   final String slotType;
   final String weekParity;
@@ -1298,6 +1340,8 @@ class TimetableSlot extends DataClass implements Insertable<TimetableSlot> {
     required this.dayOfWeek,
     required this.startTimeMinutes,
     required this.endTimeMinutes,
+    this.title,
+    this.detail,
     this.room,
     required this.slotType,
     required this.weekParity,
@@ -1315,6 +1359,12 @@ class TimetableSlot extends DataClass implements Insertable<TimetableSlot> {
     map['day_of_week'] = Variable<int>(dayOfWeek);
     map['start_time_minutes'] = Variable<int>(startTimeMinutes);
     map['end_time_minutes'] = Variable<int>(endTimeMinutes);
+    if (!nullToAbsent || title != null) {
+      map['title'] = Variable<String>(title);
+    }
+    if (!nullToAbsent || detail != null) {
+      map['detail'] = Variable<String>(detail);
+    }
     if (!nullToAbsent || room != null) {
       map['room'] = Variable<String>(room);
     }
@@ -1337,6 +1387,12 @@ class TimetableSlot extends DataClass implements Insertable<TimetableSlot> {
       dayOfWeek: Value(dayOfWeek),
       startTimeMinutes: Value(startTimeMinutes),
       endTimeMinutes: Value(endTimeMinutes),
+      title: title == null && nullToAbsent
+          ? const Value.absent()
+          : Value(title),
+      detail: detail == null && nullToAbsent
+          ? const Value.absent()
+          : Value(detail),
       room: room == null && nullToAbsent ? const Value.absent() : Value(room),
       slotType: Value(slotType),
       weekParity: Value(weekParity),
@@ -1361,6 +1417,8 @@ class TimetableSlot extends DataClass implements Insertable<TimetableSlot> {
       dayOfWeek: serializer.fromJson<int>(json['dayOfWeek']),
       startTimeMinutes: serializer.fromJson<int>(json['startTimeMinutes']),
       endTimeMinutes: serializer.fromJson<int>(json['endTimeMinutes']),
+      title: serializer.fromJson<String?>(json['title']),
+      detail: serializer.fromJson<String?>(json['detail']),
       room: serializer.fromJson<String?>(json['room']),
       slotType: serializer.fromJson<String>(json['slotType']),
       weekParity: serializer.fromJson<String>(json['weekParity']),
@@ -1382,6 +1440,8 @@ class TimetableSlot extends DataClass implements Insertable<TimetableSlot> {
       'dayOfWeek': serializer.toJson<int>(dayOfWeek),
       'startTimeMinutes': serializer.toJson<int>(startTimeMinutes),
       'endTimeMinutes': serializer.toJson<int>(endTimeMinutes),
+      'title': serializer.toJson<String?>(title),
+      'detail': serializer.toJson<String?>(detail),
       'room': serializer.toJson<String?>(room),
       'slotType': serializer.toJson<String>(slotType),
       'weekParity': serializer.toJson<String>(weekParity),
@@ -1399,6 +1459,8 @@ class TimetableSlot extends DataClass implements Insertable<TimetableSlot> {
     int? dayOfWeek,
     int? startTimeMinutes,
     int? endTimeMinutes,
+    Value<String?> title = const Value.absent(),
+    Value<String?> detail = const Value.absent(),
     Value<String?> room = const Value.absent(),
     String? slotType,
     String? weekParity,
@@ -1413,6 +1475,8 @@ class TimetableSlot extends DataClass implements Insertable<TimetableSlot> {
     dayOfWeek: dayOfWeek ?? this.dayOfWeek,
     startTimeMinutes: startTimeMinutes ?? this.startTimeMinutes,
     endTimeMinutes: endTimeMinutes ?? this.endTimeMinutes,
+    title: title.present ? title.value : this.title,
+    detail: detail.present ? detail.value : this.detail,
     room: room.present ? room.value : this.room,
     slotType: slotType ?? this.slotType,
     weekParity: weekParity ?? this.weekParity,
@@ -1433,6 +1497,8 @@ class TimetableSlot extends DataClass implements Insertable<TimetableSlot> {
       endTimeMinutes: data.endTimeMinutes.present
           ? data.endTimeMinutes.value
           : this.endTimeMinutes,
+      title: data.title.present ? data.title.value : this.title,
+      detail: data.detail.present ? data.detail.value : this.detail,
       room: data.room.present ? data.room.value : this.room,
       slotType: data.slotType.present ? data.slotType.value : this.slotType,
       weekParity: data.weekParity.present
@@ -1458,6 +1524,8 @@ class TimetableSlot extends DataClass implements Insertable<TimetableSlot> {
           ..write('dayOfWeek: $dayOfWeek, ')
           ..write('startTimeMinutes: $startTimeMinutes, ')
           ..write('endTimeMinutes: $endTimeMinutes, ')
+          ..write('title: $title, ')
+          ..write('detail: $detail, ')
           ..write('room: $room, ')
           ..write('slotType: $slotType, ')
           ..write('weekParity: $weekParity, ')
@@ -1477,6 +1545,8 @@ class TimetableSlot extends DataClass implements Insertable<TimetableSlot> {
     dayOfWeek,
     startTimeMinutes,
     endTimeMinutes,
+    title,
+    detail,
     room,
     slotType,
     weekParity,
@@ -1495,6 +1565,8 @@ class TimetableSlot extends DataClass implements Insertable<TimetableSlot> {
           other.dayOfWeek == this.dayOfWeek &&
           other.startTimeMinutes == this.startTimeMinutes &&
           other.endTimeMinutes == this.endTimeMinutes &&
+          other.title == this.title &&
+          other.detail == this.detail &&
           other.room == this.room &&
           other.slotType == this.slotType &&
           other.weekParity == this.weekParity &&
@@ -1511,6 +1583,8 @@ class TimetableSlotsCompanion extends UpdateCompanion<TimetableSlot> {
   final Value<int> dayOfWeek;
   final Value<int> startTimeMinutes;
   final Value<int> endTimeMinutes;
+  final Value<String?> title;
+  final Value<String?> detail;
   final Value<String?> room;
   final Value<String> slotType;
   final Value<String> weekParity;
@@ -1526,6 +1600,8 @@ class TimetableSlotsCompanion extends UpdateCompanion<TimetableSlot> {
     this.dayOfWeek = const Value.absent(),
     this.startTimeMinutes = const Value.absent(),
     this.endTimeMinutes = const Value.absent(),
+    this.title = const Value.absent(),
+    this.detail = const Value.absent(),
     this.room = const Value.absent(),
     this.slotType = const Value.absent(),
     this.weekParity = const Value.absent(),
@@ -1542,6 +1618,8 @@ class TimetableSlotsCompanion extends UpdateCompanion<TimetableSlot> {
     required int dayOfWeek,
     required int startTimeMinutes,
     required int endTimeMinutes,
+    this.title = const Value.absent(),
+    this.detail = const Value.absent(),
     this.room = const Value.absent(),
     this.slotType = const Value.absent(),
     this.weekParity = const Value.absent(),
@@ -1563,6 +1641,8 @@ class TimetableSlotsCompanion extends UpdateCompanion<TimetableSlot> {
     Expression<int>? dayOfWeek,
     Expression<int>? startTimeMinutes,
     Expression<int>? endTimeMinutes,
+    Expression<String>? title,
+    Expression<String>? detail,
     Expression<String>? room,
     Expression<String>? slotType,
     Expression<String>? weekParity,
@@ -1579,6 +1659,8 @@ class TimetableSlotsCompanion extends UpdateCompanion<TimetableSlot> {
       if (dayOfWeek != null) 'day_of_week': dayOfWeek,
       if (startTimeMinutes != null) 'start_time_minutes': startTimeMinutes,
       if (endTimeMinutes != null) 'end_time_minutes': endTimeMinutes,
+      if (title != null) 'title': title,
+      if (detail != null) 'detail': detail,
       if (room != null) 'room': room,
       if (slotType != null) 'slot_type': slotType,
       if (weekParity != null) 'week_parity': weekParity,
@@ -1598,6 +1680,8 @@ class TimetableSlotsCompanion extends UpdateCompanion<TimetableSlot> {
     Value<int>? dayOfWeek,
     Value<int>? startTimeMinutes,
     Value<int>? endTimeMinutes,
+    Value<String?>? title,
+    Value<String?>? detail,
     Value<String?>? room,
     Value<String>? slotType,
     Value<String>? weekParity,
@@ -1614,6 +1698,8 @@ class TimetableSlotsCompanion extends UpdateCompanion<TimetableSlot> {
       dayOfWeek: dayOfWeek ?? this.dayOfWeek,
       startTimeMinutes: startTimeMinutes ?? this.startTimeMinutes,
       endTimeMinutes: endTimeMinutes ?? this.endTimeMinutes,
+      title: title ?? this.title,
+      detail: detail ?? this.detail,
       room: room ?? this.room,
       slotType: slotType ?? this.slotType,
       weekParity: weekParity ?? this.weekParity,
@@ -1644,6 +1730,12 @@ class TimetableSlotsCompanion extends UpdateCompanion<TimetableSlot> {
     }
     if (endTimeMinutes.present) {
       map['end_time_minutes'] = Variable<int>(endTimeMinutes.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (detail.present) {
+      map['detail'] = Variable<String>(detail.value);
     }
     if (room.present) {
       map['room'] = Variable<String>(room.value);
@@ -1685,6 +1777,8 @@ class TimetableSlotsCompanion extends UpdateCompanion<TimetableSlot> {
           ..write('dayOfWeek: $dayOfWeek, ')
           ..write('startTimeMinutes: $startTimeMinutes, ')
           ..write('endTimeMinutes: $endTimeMinutes, ')
+          ..write('title: $title, ')
+          ..write('detail: $detail, ')
           ..write('room: $room, ')
           ..write('slotType: $slotType, ')
           ..write('weekParity: $weekParity, ')
@@ -14126,6 +14220,8 @@ typedef $$TimetableSlotsTableCreateCompanionBuilder =
       required int dayOfWeek,
       required int startTimeMinutes,
       required int endTimeMinutes,
+      Value<String?> title,
+      Value<String?> detail,
       Value<String?> room,
       Value<String> slotType,
       Value<String> weekParity,
@@ -14143,6 +14239,8 @@ typedef $$TimetableSlotsTableUpdateCompanionBuilder =
       Value<int> dayOfWeek,
       Value<int> startTimeMinutes,
       Value<int> endTimeMinutes,
+      Value<String?> title,
+      Value<String?> detail,
       Value<String?> room,
       Value<String> slotType,
       Value<String> weekParity,
@@ -14224,6 +14322,16 @@ class $$TimetableSlotsTableFilterComposer
 
   ColumnFilters<int> get endTimeMinutes => $composableBuilder(
     column: $table.endTimeMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get detail => $composableBuilder(
+    column: $table.detail,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -14345,6 +14453,16 @@ class $$TimetableSlotsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get detail => $composableBuilder(
+    column: $table.detail,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get room => $composableBuilder(
     column: $table.room,
     builder: (column) => ColumnOrderings(column),
@@ -14433,6 +14551,12 @@ class $$TimetableSlotsTableAnnotationComposer
     column: $table.endTimeMinutes,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get detail =>
+      $composableBuilder(column: $table.detail, builder: (column) => column);
 
   GeneratedColumn<String> get room =>
       $composableBuilder(column: $table.room, builder: (column) => column);
@@ -14548,6 +14672,8 @@ class $$TimetableSlotsTableTableManager
                 Value<int> dayOfWeek = const Value.absent(),
                 Value<int> startTimeMinutes = const Value.absent(),
                 Value<int> endTimeMinutes = const Value.absent(),
+                Value<String?> title = const Value.absent(),
+                Value<String?> detail = const Value.absent(),
                 Value<String?> room = const Value.absent(),
                 Value<String> slotType = const Value.absent(),
                 Value<String> weekParity = const Value.absent(),
@@ -14563,6 +14689,8 @@ class $$TimetableSlotsTableTableManager
                 dayOfWeek: dayOfWeek,
                 startTimeMinutes: startTimeMinutes,
                 endTimeMinutes: endTimeMinutes,
+                title: title,
+                detail: detail,
                 room: room,
                 slotType: slotType,
                 weekParity: weekParity,
@@ -14580,6 +14708,8 @@ class $$TimetableSlotsTableTableManager
                 required int dayOfWeek,
                 required int startTimeMinutes,
                 required int endTimeMinutes,
+                Value<String?> title = const Value.absent(),
+                Value<String?> detail = const Value.absent(),
                 Value<String?> room = const Value.absent(),
                 Value<String> slotType = const Value.absent(),
                 Value<String> weekParity = const Value.absent(),
@@ -14595,6 +14725,8 @@ class $$TimetableSlotsTableTableManager
                 dayOfWeek: dayOfWeek,
                 startTimeMinutes: startTimeMinutes,
                 endTimeMinutes: endTimeMinutes,
+                title: title,
+                detail: detail,
                 room: room,
                 slotType: slotType,
                 weekParity: weekParity,

@@ -230,7 +230,7 @@ class TodayDashboardScreen extends ConsumerWidget {
                         Text(
                           nextSlot == null
                               ? 'No more classes scheduled today'
-                              : '${subjectMap[nextSlot.subjectId]?.name ?? 'Class'} • ${_formatMinutes(nextSlot.startTimeMinutes)}',
+                              : '${(nextSlot.title != null && nextSlot.title!.isNotEmpty) ? nextSlot.title! : (subjectMap[nextSlot.subjectId]?.name ?? 'Class')} • ${_formatMinutes(nextSlot.startTimeMinutes)}',
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         if (nextSlot?.room != null &&
@@ -281,11 +281,14 @@ class TodayDashboardScreen extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                subj.name,
+                                (slot.title != null && slot.title!.isNotEmpty)
+                                    ? slot.title!
+                                    : subj.name,
                                 style: Theme.of(context).textTheme.titleMedium,
                               ),
                               Text(
                                 '${_formatMinutes(slot.startTimeMinutes)} - ${_formatMinutes(slot.endTimeMinutes)}'
+                                '${slot.detail != null && slot.detail!.isNotEmpty ? ' • ${slot.detail}' : ''}'
                                 '${slot.room != null && slot.room!.isNotEmpty ? ' • ${slot.room}' : ''}',
                                 style: Theme.of(context).textTheme.bodySmall,
                               ),

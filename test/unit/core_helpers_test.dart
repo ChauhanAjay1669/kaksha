@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kaksha/core/helpers/attendance_calculator.dart';
 import 'package:kaksha/core/helpers/cgpa_calculator.dart';
 import 'package:kaksha/core/helpers/question_scorer.dart';
+import 'package:kaksha/core/helpers/routine_parser.dart';
 import 'package:kaksha/core/helpers/spaced_repetition.dart';
 import 'package:kaksha/core/helpers/task_recurrence.dart';
 
@@ -165,6 +166,30 @@ void main() {
       final withNeg =
           QuestionScorer.evaluate(items, applyNegativeMarking: true);
       expect(withNeg.rawScore, 0.75);
+    });
+  });
+
+  group('RoutineParser', () {
+    test('parses Time | Kaam | Detail table and Aaj ka Goal lines', () {
+      const sample = '''
+Time\tKaam\tDetail
+10:00 – 10:30\tWarm-up\tKal ke strings (reverse, palindrome, vowels count) bina dekhe dobara likho
+12:45 – 1:45\tWeak topics\tDiamond pattern, prime, Armstrong
+8:00 – 8:30 PM\tWeekly review\tCode GitHub par push karo
+Aaj ka Goal
+Kam se kam 8-10 problems
+Strings ka topic poora khatam
+''';
+      final parsed = RoutineParser.parse(sample);
+      expect(parsed.slots.length, 3);
+      expect(parsed.slots[0].startMinutes, 10 * 60);
+      expect(parsed.slots[0].kaam, 'Warm-up');
+      expect(parsed.slots[1].startMinutes, 12 * 60 + 45);
+      expect(parsed.slots[1].endMinutes, 13 * 60 + 45);
+      expect(parsed.slots[2].startMinutes, 20 * 60);
+      expect(parsed.slots[2].endMinutes, 20 * 60 + 30);
+      expect(parsed.goals.length, 2);
+      expect(parsed.goals.first, 'Kam se kam 8-10 problems');
     });
   });
 }

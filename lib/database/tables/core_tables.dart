@@ -33,6 +33,8 @@ class TimetableSlots extends Table {
   IntColumn get dayOfWeek => integer()(); // 1=Mon .. 7=Sun
   IntColumn get startTimeMinutes => integer()(); // 0..1439
   IntColumn get endTimeMinutes => integer()(); // > startTimeMinutes
+  TextColumn get title => text().nullable()(); // Kaam / Activity title
+  TextColumn get detail => text().nullable()(); // Detailed notes
   TextColumn get room => text().nullable()();
   TextColumn get slotType => text().withDefault(const Constant('lecture'))();
   TextColumn get weekParity => text().withDefault(const Constant('all'))();

@@ -8,6 +8,7 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/helpers/attendance_calculator.dart';
+import '../../../core/helpers/routine_parser.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/kaksha_card.dart';
@@ -60,6 +61,11 @@ class _ClassesScreenState extends ConsumerState<ClassesScreen> {
       appBar: AppBar(
         title: const Text('Classes & Timetable'),
         actions: [
+          IconButton(
+            tooltip: 'Paste Routine (Time | Kaam | Detail)',
+            icon: const Icon(Icons.playlist_add_check_rounded),
+            onPressed: () => _showPasteRoutineSheet(context, subjects),
+          ),
           IconButton(
             tooltip: 'Add Subject',
             icon: const Icon(Icons.library_add_outlined),
@@ -171,15 +177,19 @@ class _ClassesScreenState extends ConsumerState<ClassesScreen> {
       itemBuilder: (ctx, i) {
         final slot = slots[i];
         final subj = subjectMap[slot.subjectId];
+        final kaam = (slot.title != null && slot.title!.isNotEmpty)
+            ? slot.title!
+            : (subj?.name ?? 'Routine');
         return KakshaCard(
           onTap: subj == null
               ? null
               : () => context.push('/classes/attendance/${subj.id}'),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
                 width: 6,
-                height: 48,
+                height: 54,
                 decoration: BoxDecoration(
                   color: subj != null
                       ? _safeColor(
@@ -196,14 +206,29 @@ class _ClassesScreenState extends ConsumerState<ClassesScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      subj?.name ?? 'Unknown Subject',
+                      '${_fmt(slot.startTimeMinutes)} – ${_fmt(slot.endTimeMinutes)}',
+                      style: Theme.of(ctx).textTheme.labelMedium?.copyWith(
+                            color: Theme.of(ctx).colorScheme.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      kaam,
                       style: Theme.of(ctx).textTheme.titleMedium,
                     ),
-                    Text(
-                      '${_fmt(slot.startTimeMinutes)} – ${_fmt(slot.endTimeMinutes)} • ${slot.slotType.toUpperCase()}'
-                      '${slot.room != null && slot.room!.isNotEmpty ? ' • ${slot.room}' : ''}',
-                      style: Theme.of(ctx).textTheme.bodySmall,
-                    ),
+                    if (slot.detail != null && slot.detail!.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        slot.detail!,
+                        style: Theme.of(ctx).textTheme.bodySmall,
+                      ),
+                    ],
+                    if (slot.room != null && slot.room!.isNotEmpty)
+                      Text(
+                        'Room: ${slot.room}',
+                        style: Theme.of(ctx).textTheme.bodySmall,
+                      ),
                   ],
                 ),
               ),
@@ -495,6 +520,8 @@ class _ClassesScreenState extends ConsumerState<ClassesScreen> {
     TimeOfDay start = const TimeOfDay(hour: 9, minute: 0);
     TimeOfDay end = const TimeOfDay(hour: 10, minute: 0);
     String slotType = 'lecture';
+    final kaamCtrl = TextEditingController();
+    final detailCtrl = TextEditingController();
     final roomCtrl = TextEditingController();
 
     await showModalBottomSheet(
@@ -587,6 +614,22 @@ class _ClassesScreenState extends ConsumerState<ClassesScreen> {
               ),
               const SizedBox(height: AppSpacing.md),
               TextField(
+                controller: kaamCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Kaam / Activity Title (Optional)',
+                  hintText: 'e.g. Warm-up, Strings, Aptitude',
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              TextField(
+                controller: detailCtrl,
+                maxLines: 2,
+                decoration: const InputDecoration(
+                  labelText: 'Detail / Notes (Optional)',
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              TextField(
                 controller: roomCtrl,
                 decoration: const InputDecoration(labelText: 'Room / Venue'),
               ),
@@ -620,6 +663,8 @@ class _ClassesScreenState extends ConsumerState<ClassesScreen> {
                     }
                     final slotId = const Uuid().v4();
                     final roomText = roomCtrl.text.trim();
+                    final kaamText = kaamCtrl.text.trim();
+                    final detailText = detailCtrl.text.trim();
                     await ref.read(appDatabaseProvider).into(
                           ref.read(appDatabaseProvider).timetableSlots,
                         ).insert(
@@ -629,6 +674,8 @@ class _ClassesScreenState extends ConsumerState<ClassesScreen> {
                             dayOfWeek: day,
                             startTimeMinutes: sMin,
                             endTimeMinutes: eMin,
+                            title: Value(kaamText.isEmpty ? null : kaamText),
+                            detail: Value(detailText.isEmpty ? null : detailText),
                             room: Value(roomText.isEmpty ? null : roomText),
                             slotType: Value(slotType),
                             updatedAt: DateTime.now().toUtc(),
@@ -669,6 +716,149 @@ class _ClassesScreenState extends ConsumerState<ClassesScreen> {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showPasteRoutineSheet(
+    BuildContext context,
+    List<Subject> subjects,
+  ) async {
+    final pasteCtrl = TextEditingController();
+    int day = _segment == 1
+        ? _selectedWeekday
+        : (_segment == 2 ? _selectedCalendarDate.weekday : DateTime.now().weekday);
+
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) => Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.xl,
+            AppSpacing.xl,
+            MediaQuery.viewInsetsOf(ctx).bottom + AppSpacing.xl,
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Paste Routine (Time | Kaam | Detail)',
+                  style: Theme.of(ctx).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Paste your schedule table (e.g. 10:00 – 10:30  Warm-up  Detail...) and optional "Aaj ka Goal" lines.',
+                  style: Theme.of(ctx).textTheme.bodySmall,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                DropdownButtonFormField<int>(
+                  initialValue: day,
+                  decoration: const InputDecoration(labelText: 'Apply to Day'),
+                  items: List.generate(
+                    7,
+                    (i) => DropdownMenuItem(
+                      value: i + 1,
+                      child: Text(_weekdays[i]),
+                    ),
+                  ),
+                  onChanged: (v) => setModalState(() => day = v!),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextField(
+                  controller: pasteCtrl,
+                  maxLines: 7,
+                  decoration: const InputDecoration(
+                    hintText: '10:00 – 10:30\tWarm-up\tKal ke strings revise\n...',
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () async {
+                      final parsed = RoutineParser.parse(pasteCtrl.text);
+                      if (parsed.slots.isEmpty && parsed.goals.isEmpty) {
+                        ScaffoldMessenger.of(ctx).showSnackBar(
+                          const SnackBar(
+                            content: Text('No valid Time | Kaam | Detail rows found.'),
+                          ),
+                        );
+                        return;
+                      }
+                      final db = ref.read(appDatabaseProvider);
+                      final now = DateTime.now().toUtc();
+                      String targetSubjectId;
+                      if (subjects.isNotEmpty) {
+                        targetSubjectId = subjects.first.id;
+                      } else {
+                        targetSubjectId = const Uuid().v4();
+                        await db.into(db.subjects).insert(
+                              SubjectsCompanion.insert(
+                                id: targetSubjectId,
+                                name: 'Daily Routine',
+                                category: const Value('personal'),
+                                createdAt: now,
+                                updatedAt: now,
+                              ),
+                            );
+                      }
+
+                      await db.transaction(() async {
+                        for (final slot in parsed.slots) {
+                          await db.into(db.timetableSlots).insert(
+                                TimetableSlotsCompanion.insert(
+                                  id: const Uuid().v4(),
+                                  subjectId: targetSubjectId,
+                                  dayOfWeek: day,
+                                  startTimeMinutes: slot.startMinutes,
+                                  endTimeMinutes: slot.endMinutes,
+                                  title: Value(slot.kaam),
+                                  detail: Value(
+                                    slot.detail.isEmpty ? null : slot.detail,
+                                  ),
+                                  slotType: const Value('self_study'),
+                                  updatedAt: now,
+                                ),
+                              );
+                        }
+                        for (final goal in parsed.goals) {
+                          await db.into(db.tasks).insert(
+                                TasksCompanion.insert(
+                                  id: const Uuid().v4(),
+                                  subjectId: Value(targetSubjectId),
+                                  title: goal,
+                                  dueDateTime: Value(DateTime.now()
+                                      .add(const Duration(hours: 8))
+                                      .toUtc()),
+                                  priority: const Value('high'),
+                                  createdAt: now,
+                                  updatedAt: now,
+                                ),
+                              );
+                        }
+                      });
+                      if (ctx.mounted) {
+                        Navigator.pop(ctx);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'Imported ${parsed.slots.length} routine slots & ${parsed.goals.length} goals!',
+                            ),
+                          ),
+                        );
+                      }
+                    },
+                    child: const Text('Import Routine & Goals'),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
