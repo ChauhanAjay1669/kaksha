@@ -80,8 +80,15 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     });
 
     _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+    _timer = Timer.periodic(const Duration(seconds: 1), (t) async {
       if (_isPaused) return;
+      if (_enableBlocker && _remainingSeconds % 3 == 0) {
+        final blockedPkg =
+            await NativeBridgeService.instance.checkBlockedForeground();
+        if (blockedPkg != null) {
+          await NativeBridgeService.instance.bringToFront();
+        }
+      }
       if (_remainingSeconds <= 1) {
         t.cancel();
         _finishSession(completed: true);

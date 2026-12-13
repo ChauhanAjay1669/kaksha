@@ -8,6 +8,7 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/helpers/attendance_calculator.dart';
+import '../../../core/services/notification_service.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/kaksha_card.dart';
 import '../../../database/app_database.dart';
@@ -21,10 +22,24 @@ class ClassesScreen extends ConsumerStatefulWidget {
 }
 
 class _ClassesScreenState extends ConsumerState<ClassesScreen> {
-  int _segment = 0; // 0=Today, 1=Weekly, 2=Subjects
+  int _segment = 0; // 0=Today, 1=Weekly, 2=Calendar, 3=Subjects
   int _selectedWeekday = DateTime.now().weekday;
+  DateTime _selectedCalendarDate = DateTime.now();
 
   static const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+  Color _safeColor(String hex, Color fallback) {
+    try {
+      final clean = hex.replaceFirst('#', '');
+      if (clean.length == 6) {
+        return Color(int.parse('0xFF$clean'));
+      }
+      if (clean.length == 8) {
+        return Color(int.parse('0x$clean'));
+      }
+    } catch (_) {}
+    return fallback;
+  }
 
   String _fmt(int min) {
     final h = min ~/ 60;
@@ -70,7 +85,8 @@ class _ClassesScreenState extends ConsumerState<ClassesScreen> {
               segments: const [
                 ButtonSegment(value: 0, label: Text('Today')),
                 ButtonSegment(value: 1, label: Text('Weekly')),
-                ButtonSegment(value: 2, label: Text('Subjects')),
+                ButtonSegment(value: 2, label: Text('Calendar')),
+                ButtonSegment(value: 3, label: Text('Subjects')),
               ],
               selected: {_segment},
               onSelectionChanged: (v) => setState(() => _segment = v.first),
@@ -94,8 +110,29 @@ class _ClassesScreenState extends ConsumerState<ClassesScreen> {
                 },
               ),
             ),
+          if (_segment == 2)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: OutlinedButton.icon(
+                onPressed: () async {
+                  final picked = await showDatePicker(
+                    context: context,
+                    initialDate: _selectedCalendarDate,
+                    firstDate: DateTime.now().subtract(const Duration(days: 365)),
+                    lastDate: DateTime.now().add(const Duration(days: 365)),
+                  );
+                  if (picked != null) {
+                    setState(() => _selectedCalendarDate = picked);
+                  }
+                },
+                icon: const Icon(Icons.calendar_month_outlined),
+                label: Text(
+                  '${_weekdays[_selectedCalendarDate.weekday - 1]}, ${_selectedCalendarDate.day}/${_selectedCalendarDate.month}/${_selectedCalendarDate.year}',
+                ),
+              ),
+            ),
           Expanded(
-            child: _segment == 2
+            child: _segment == 3
                 ? _buildSubjectsList(subjects, logs)
                 : _buildTimetableList(
                     slots: slots
@@ -103,7 +140,9 @@ class _ClassesScreenState extends ConsumerState<ClassesScreen> {
                             s.dayOfWeek ==
                             (_segment == 0
                                 ? DateTime.now().weekday
-                                : _selectedWeekday))
+                                : (_segment == 2
+                                    ? _selectedCalendarDate.weekday
+                                    : _selectedWeekday)))
                         .toList(),
                     subjectMap: subjectMap,
                   ),
@@ -143,7 +182,10 @@ class _ClassesScreenState extends ConsumerState<ClassesScreen> {
                 height: 48,
                 decoration: BoxDecoration(
                   color: subj != null
-                      ? Color(int.parse(subj.colorHex.replaceFirst('#', '0xFF')))
+                      ? _safeColor(
+                          subj.colorHex,
+                          Theme.of(ctx).colorScheme.primary,
+                        )
                       : Theme.of(ctx).colorScheme.primary,
                   borderRadius: BorderRadius.circular(4),
                 ),
@@ -237,8 +279,10 @@ class _ClassesScreenState extends ConsumerState<ClassesScreen> {
           child: Row(
             children: [
               CircleAvatar(
-                backgroundColor:
-                    Color(int.parse(s.colorHex.replaceFirst('#', '0xFF'))),
+                backgroundColor: _safeColor(
+                  s.colorHex,
+                  Theme.of(ctx).colorScheme.primary,
+                ),
                 child: Text(
                   s.name.substring(0, 1).toUpperCase(),
                   style: const TextStyle(
@@ -574,22 +618,51 @@ class _ClassesScreenState extends ConsumerState<ClassesScreen> {
                         ),
                       );
                     }
+                    final slotId = const Uuid().v4();
+                    final roomText = roomCtrl.text.trim();
                     await ref.read(appDatabaseProvider).into(
                           ref.read(appDatabaseProvider).timetableSlots,
                         ).insert(
                           TimetableSlotsCompanion.insert(
-                            id: const Uuid().v4(),
+                            id: slotId,
                             subjectId: subjectId,
                             dayOfWeek: day,
                             startTimeMinutes: sMin,
                             endTimeMinutes: eMin,
-                            room: Value(roomCtrl.text.trim().isEmpty
-                                ? null
-                                : roomCtrl.text.trim()),
+                            room: Value(roomText.isEmpty ? null : roomText),
                             slotType: Value(slotType),
                             updatedAt: DateTime.now().toUtc(),
                           ),
                         );
+                    if (ref
+                        .read(preferencesServiceProvider)
+                        .notificationsEnabled) {
+                      final now = DateTime.now();
+                      var daysUntil = (day - now.weekday) % 7;
+                      var nextClass = DateTime(
+                        now.year,
+                        now.month,
+                        now.day,
+                        start.hour,
+                        start.minute,
+                      ).add(Duration(days: daysUntil));
+                      if (nextClass.isBefore(now)) {
+                        nextClass = nextClass.add(const Duration(days: 7));
+                      }
+                      final subjName = subjects
+                              .where((s) => s.id == subjectId)
+                              .firstOrNull
+                              ?.name ??
+                          'Class';
+                      await NotificationService.instance.scheduleClassReminder(
+                        slotId: slotId,
+                        subjectId: subjectId,
+                        subjectName: subjName,
+                        room: roomText,
+                        classStartLocal: nextClass,
+                        minutesBefore: 10,
+                      );
+                    }
                     if (ctx.mounted) Navigator.pop(ctx);
                   },
                   child: const Text('Save Slot'),

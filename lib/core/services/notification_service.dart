@@ -1,16 +1,22 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
+import 'package:drift/drift.dart' show Value;
+import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:intl/intl.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
+import 'package:uuid/uuid.dart';
+
+import '../../database/app_database.dart';
 
 /// Top-level background notification action handler.
 @pragma('vm:entry-point')
-void kakshaNotificationBackgroundHandler(NotificationResponse response) {
-  debugPrint(
-    'Kaksha background notification action: ${response.actionId} payload=${response.payload}',
-  );
+Future<void> kakshaNotificationBackgroundHandler(
+  NotificationResponse response,
+) async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await NotificationService.handleActionResponse(response);
 }
 
 class NotificationService {
@@ -27,6 +33,54 @@ class NotificationService {
   static const String channelRevisions = 'kaksha_revisions';
   static const String channelStudy = 'kaksha_study';
 
+  static Future<void> handleActionResponse(NotificationResponse response) async {
+    if (response.actionId != 'mark_present' &&
+        response.actionId != 'mark_absent') {
+      return;
+    }
+    if (response.payload == null) return;
+    try {
+      final data = jsonDecode(response.payload!) as Map<String, dynamic>;
+      final subjectId = data['subjectId'] as String?;
+      final slotId = data['slotId'] as String?;
+      if (subjectId == null) return;
+
+      final status = response.actionId == 'mark_present' ? 'present' : 'absent';
+      final dateKey = DateFormat('yyyy-MM-dd').format(DateTime.now());
+      final now = DateTime.now().toUtc();
+
+      final db = AppDatabase();
+      try {
+        final existing = await (db.select(db.attendanceLogs)
+              ..where((t) => t.subjectId.equals(subjectId))
+              ..where((t) => slotId == null ? t.slotId.isNull() : t.slotId.equals(slotId))
+              ..where((t) => t.date.equals(dateKey)))
+            .getSingleOrNull();
+        if (existing != null) {
+          await (db.update(db.attendanceLogs)
+                ..where((t) => t.id.equals(existing.id)))
+              .write(AttendanceLogsCompanion(
+            status: Value(status),
+            updatedAt: Value(now),
+          ));
+        } else {
+          await db.into(db.attendanceLogs).insert(
+                AttendanceLogsCompanion.insert(
+                  id: const Uuid().v4(),
+                  subjectId: subjectId,
+                  slotId: Value(slotId),
+                  date: dateKey,
+                  status: status,
+                  updatedAt: now,
+                ),
+              );
+        }
+      } finally {
+        await db.close();
+      }
+    } catch (_) {}
+  }
+
   Future<void> init({
     void Function(NotificationResponse)? onResponse,
   }) async {
@@ -38,7 +92,10 @@ class NotificationService {
 
     await _plugin.initialize(
       settings: initSettings,
-      onDidReceiveNotificationResponse: onResponse,
+      onDidReceiveNotificationResponse: (res) {
+        handleActionResponse(res);
+        onResponse?.call(res);
+      },
       onDidReceiveBackgroundNotificationResponse:
           kakshaNotificationBackgroundHandler,
     );

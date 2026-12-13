@@ -215,8 +215,29 @@ class SettingsScreen extends ConsumerWidget {
                     context,
                     'Permissions',
                     'Notifications are used strictly for local class, task, '
-                        'exam, and revision reminders. Exact alarm permission is '
-                        'optional and falls back cleanly to inexact scheduling.',
+                        'exam, and revision reminders. UsageStats, Accessibility, '
+                        'and DND are optional and used locally only for Focus Mode.',
+                  ),
+                ),
+                const Divider(),
+                ListTile(
+                  leading: const Icon(Icons.description_outlined),
+                  title: const Text('Terms of Use'),
+                  onTap: () => _showInfoDialog(
+                    context,
+                    'Terms of Use',
+                    'Kaksha is provided as an educational productivity planner. '
+                        'You retain full ownership of your local and synced data.',
+                  ),
+                ),
+                const Divider(),
+                ListTile(
+                  leading: const Icon(Icons.article_outlined),
+                  title: const Text('Open Source Licenses'),
+                  onTap: () => showLicensePage(
+                    context: context,
+                    applicationName: 'Kaksha',
+                    applicationVersion: '1.0.2',
                   ),
                 ),
                 const Divider(),

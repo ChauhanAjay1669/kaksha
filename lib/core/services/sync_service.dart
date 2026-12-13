@@ -121,6 +121,73 @@ class SyncService {
       pushed++;
     }
 
+    // 3b. Push Timetable Slots, Attendance Logs, Exams & Focus Sessions
+    final unsyncedSlots = await (_db.select(_db.timetableSlots)
+          ..where((s) => s.isSynced.equals(false)))
+        .get();
+    for (final s in unsyncedSlots) {
+      await client.from('timetable_slots').upsert({
+        'id': s.id,
+        'user_id': user.id,
+        'subject_id': s.subjectId,
+        'day_of_week': s.dayOfWeek,
+        'start_time_minutes': s.startTimeMinutes,
+        'end_time_minutes': s.endTimeMinutes,
+        'room': s.room,
+        'slot_type': s.slotType,
+        'week_parity': s.weekParity,
+        'batch_tag': s.batchTag,
+        'reminder_minutes_before': s.reminderMinutesBefore,
+        'auto_silent': s.autoSilent,
+        'updated_at': s.updatedAt.toUtc().toIso8601String(),
+      });
+      await (_db.update(_db.timetableSlots)..where((r) => r.id.equals(s.id)))
+          .write(const TimetableSlotsCompanion(isSynced: Value(true)));
+      pushed++;
+    }
+
+    final unsyncedAtt = await (_db.select(_db.attendanceLogs)
+          ..where((a) => a.isSynced.equals(false)))
+        .get();
+    for (final a in unsyncedAtt) {
+      await client.from('attendance_logs').upsert({
+        'id': a.id,
+        'user_id': user.id,
+        'subject_id': a.subjectId,
+        'slot_id': a.slotId,
+        'date': a.date,
+        'status': a.status,
+        'note': a.note,
+        'updated_at': a.updatedAt.toUtc().toIso8601String(),
+      });
+      await (_db.update(_db.attendanceLogs)..where((r) => r.id.equals(a.id)))
+          .write(const AttendanceLogsCompanion(isSynced: Value(true)));
+      pushed++;
+    }
+
+    final unsyncedExams = await (_db.select(_db.exams)
+          ..where((e) => e.isSynced.equals(false)))
+        .get();
+    for (final e in unsyncedExams) {
+      await client.from('exams').upsert({
+        'id': e.id,
+        'user_id': user.id,
+        'subject_id': e.subjectId,
+        'title': e.title,
+        'exam_date_time': e.examDateTime.toUtc().toIso8601String(),
+        'venue': e.venue,
+        'max_marks': e.maxMarks,
+        'obtained_marks': e.obtainedMarks,
+        'weightage_percent': e.weightagePercent,
+        'reminders_enabled': e.remindersEnabled,
+        'created_at': e.createdAt.toUtc().toIso8601String(),
+        'updated_at': e.updatedAt.toUtc().toIso8601String(),
+      });
+      await (_db.update(_db.exams)..where((r) => r.id.equals(e.id)))
+          .write(const ExamsCompanion(isSynced: Value(true)));
+      pushed++;
+    }
+
     // 4. Delta Pull Subjects (LWW: never overwrite newer local data)
     final remoteSubjects = await client
         .from('subjects')

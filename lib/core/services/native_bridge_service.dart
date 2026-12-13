@@ -92,6 +92,12 @@ class NativeBridgeService {
     }
   }
 
+  Future<void> bringToFront() async {
+    try {
+      await _blockerChannel.invokeMethod('bringToFront');
+    } on MissingPluginException {}
+  }
+
   Future<List<InstalledAppInfo>> getInstalledApps() async {
     try {
       final raw = await _blockerChannel.invokeMethod<List<dynamic>>(
