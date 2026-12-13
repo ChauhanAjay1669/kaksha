@@ -67,16 +67,33 @@ class TodayDashboardScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        title: Row(
           children: [
-            Text(
-              '${_greeting(now.hour)}, ${profile?.displayName ?? 'Student'}',
-              style: Theme.of(context).textTheme.titleLarge,
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Image.asset(
+                'assets/logo/kaksha-final-icon.png',
+                width: 34,
+                height: 34,
+                fit: BoxFit.cover,
+              ),
             ),
-            Text(
-              DateFormat('EEEE, d MMM yyyy').format(now),
-              style: Theme.of(context).textTheme.bodySmall,
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${_greeting(now.hour)}, ${profile?.displayName ?? 'Student'}',
+                    style: Theme.of(context).textTheme.titleLarge,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(
+                    DateFormat('EEEE, d MMM yyyy').format(now),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
             ),
           ],
         ),

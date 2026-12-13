@@ -30,6 +30,36 @@ class SettingsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
+          KakshaCard(
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.asset(
+                    'assets/logo/kaksha-final-icon.png',
+                    width: 48,
+                    height: 48,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Kaksha',
+                          style: Theme.of(context).textTheme.titleLarge),
+                      Text(
+                        'Plan Smart. Learn Better. Grow Faster.',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
           Text('Appearance', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: AppSpacing.sm),
           KakshaCard(
@@ -197,7 +227,15 @@ class SettingsScreen extends ConsumerWidget {
                   onTap: () => showAboutDialog(
                     context: context,
                     applicationName: 'Kaksha',
-                    applicationVersion: '1.0.0 (Phase 1)',
+                    applicationVersion: '1.0.0',
+                    applicationIcon: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.asset(
+                        'assets/logo/kaksha-final-icon.png',
+                        width: 48,
+                        height: 48,
+                      ),
+                    ),
                     children: [
                       Text('Language: English (Default)'),
                       Text('Admin Local PIN: ${prefs.adminLocalPin}'),

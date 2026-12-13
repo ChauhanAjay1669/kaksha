@@ -84,6 +84,9 @@ flutter:
     - assets/data/questions/
     - assets/data/roadmaps/
     - assets/data/cheatsheets/
+    - assets/logo/kaksha-final-icon.png
+    - assets/logo/kaksha-final-mark.png
+    - assets/logo/kaksha-final-lockup.png
 
   fonts:
     - family: Inter
