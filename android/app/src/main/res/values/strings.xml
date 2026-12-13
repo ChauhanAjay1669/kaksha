@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_blocker_desc">Detects when a user-selected distracting app is opened during an active Focus session so Kaksha can return you to your study timer. No screen text or personal data is read.</string>
+</resources>

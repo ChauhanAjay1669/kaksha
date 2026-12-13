@@ -5,6 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/kaksha_card.dart';
+import '../../../database/app_database.dart';
+import '../../../shared/providers/app_providers.dart';
+import '../../focus/presentation/study_streak_heatmap.dart';
 
 class StudyHubScreen extends ConsumerWidget {
   const StudyHubScreen({super.key});
@@ -13,6 +16,7 @@ class StudyHubScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.kakshaColors;
     final cs = Theme.of(context).colorScheme;
+    final db = ref.watch(appDatabaseProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Study & Placement')),
@@ -48,6 +52,13 @@ class StudyHubScreen extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           _HubTile(
+            icon: Icons.timer_outlined,
+            title: 'Focus Mode & App Blocker',
+            subtitle: 'Pomodoro timer, Growing Tree, Strict Mode & DND',
+            onTap: () => context.push('/study/focus'),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          _HubTile(
             icon: Icons.quiz_outlined,
             title: 'Practice Question Bank',
             subtitle: 'Topic Practice, Timed Tests, Incorrect Review & Bookmarks',
@@ -73,6 +84,21 @@ class StudyHubScreen extends ConsumerWidget {
             title: 'SGPA & CGPA Calculator',
             subtitle: 'Generic 10-pt, VTU, Anna University & custom formulas',
             onTap: () => context.push('/study/cgpa'),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          StreamBuilder<List<FocusSession>>(
+            stream: db.select(db.focusSessions).watch(),
+            builder: (context, snap) {
+              final sessions = snap.data ?? [];
+              final map = <String, int>{};
+              for (final s in sessions) {
+                final d = s.startTime.toLocal();
+                final key =
+                    '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+                map[key] = (map[key] ?? 0) + s.durationMinutes;
+              }
+              return StudyStreakHeatmap(minutesByDayKey: map);
+            },
           ),
         ],
       ),

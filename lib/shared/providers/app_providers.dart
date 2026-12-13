@@ -77,6 +77,20 @@ final reducedMotionProvider = NotifierProvider<ReducedMotionNotifier, bool>(
   ReducedMotionNotifier.new,
 );
 
+class LocaleNotifier extends Notifier<Locale> {
+  @override
+  Locale build() => Locale(ref.watch(preferencesServiceProvider).localeCode);
+
+  Future<void> setLocaleCode(String code) async {
+    state = Locale(code);
+    await ref.read(preferencesServiceProvider).setLocaleCode(code);
+  }
+}
+
+final localeProvider = NotifierProvider<LocaleNotifier, Locale>(
+  LocaleNotifier.new,
+);
+
 class OnboardingDoneNotifier extends Notifier<bool> {
   @override
   bool build() => ref.watch(preferencesServiceProvider).onboardingDone;

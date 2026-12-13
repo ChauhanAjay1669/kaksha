@@ -11,9 +11,11 @@ import '../../features/exams/presentation/exam_detail_screen.dart';
 import '../../features/exams/presentation/exams_screen.dart';
 import '../../features/exams/presentation/internal_marks_screen.dart';
 import '../../features/exams/presentation/revision_queue_screen.dart';
+import '../../features/focus/presentation/focus_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/practice/presentation/practice_screen.dart';
 import '../../features/roadmaps/presentation/roadmaps_screen.dart';
+import '../../features/settings/presentation/cloud_sync_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/study/presentation/study_hub_screen.dart';
 import '../../features/tasks/presentation/task_detail_screen.dart';
@@ -144,6 +146,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     path: 'cgpa',
                     builder: (context, state) => const CgpaScreen(),
                   ),
+                  GoRoute(
+                    path: 'focus',
+                    builder: (context, state) => const FocusScreen(),
+                  ),
                 ],
               ),
             ],
@@ -153,6 +159,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/settings',
         builder: (context, state) => const SettingsScreen(),
+        routes: [
+          GoRoute(
+            path: 'sync',
+            builder: (context, state) => const CloudSyncScreen(),
+          ),
+        ],
       ),
     ],
   );

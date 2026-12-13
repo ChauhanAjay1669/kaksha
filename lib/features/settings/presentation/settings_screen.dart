@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -21,6 +22,7 @@ class SettingsScreen extends ConsumerWidget {
     final themeMode = ref.watch(themeModeProvider);
     final accent = ref.watch(accentProvider);
     final reducedMotion = ref.watch(reducedMotionProvider);
+    final locale = ref.watch(localeProvider);
     final prefs = ref.watch(preferencesServiceProvider);
 
     return Scaffold(
@@ -77,6 +79,23 @@ class SettingsScreen extends ConsumerWidget {
                       .read(reducedMotionProvider.notifier)
                       .setReducedMotion(v),
                 ),
+                const Divider(),
+                ListTile(
+                  title: const Text('Language'),
+                  trailing: DropdownButton<String>(
+                    value: locale.languageCode,
+                    items: const [
+                      DropdownMenuItem(value: 'en', child: Text('English')),
+                      DropdownMenuItem(value: 'hi', child: Text('हिन्दी')),
+                      DropdownMenuItem(value: 'gu', child: Text('ગુજરાતી')),
+                    ],
+                    onChanged: (code) {
+                      if (code != null) {
+                        ref.read(localeProvider.notifier).setLocaleCode(code);
+                      }
+                    },
+                  ),
+                ),
               ],
             ),
           ),
@@ -111,6 +130,13 @@ class SettingsScreen extends ConsumerWidget {
           KakshaCard(
             child: Column(
               children: [
+                ListTile(
+                  leading: const Icon(Icons.cloud_sync_outlined),
+                  title: const Text('Cloud Sync & Media'),
+                  subtitle: const Text('Optional Supabase sync & Cloudinary uploads'),
+                  onTap: () => context.push('/settings/sync'),
+                ),
+                const Divider(),
                 ListTile(
                   leading: const Icon(Icons.download_outlined),
                   title: const Text('Export JSON Backup'),

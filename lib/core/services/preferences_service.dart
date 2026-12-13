@@ -17,6 +17,7 @@ class PreferencesService {
   static const _kDashboardCards = 'dashboard_cards_visible';
   static const _kAdminPin = 'admin_local_pin';
   static const _kBundledSeeded = 'bundled_content_seeded_v1';
+  static const _kLocaleCode = 'locale_code';
 
   bool get onboardingDone => _prefs.getBool(_kOnboardingDone) ?? false;
   Future<void> setOnboardingDone(bool val) =>
@@ -87,4 +88,8 @@ class PreferencesService {
   bool get bundledSeeded => _prefs.getBool(_kBundledSeeded) ?? false;
   Future<void> setBundledSeeded(bool val) =>
       _prefs.setBool(_kBundledSeeded, val);
+
+  String get localeCode => _prefs.getString(_kLocaleCode) ?? 'en';
+  Future<void> setLocaleCode(String code) =>
+      _prefs.setString(_kLocaleCode, code);
 }

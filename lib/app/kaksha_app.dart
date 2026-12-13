@@ -14,6 +14,7 @@ class KakshaApp extends ConsumerWidget {
     final router = ref.watch(appRouterProvider);
     final themeMode = ref.watch(themeModeProvider);
     final accent = ref.watch(accentProvider);
+    final locale = ref.watch(localeProvider);
 
     return MaterialApp.router(
       title: 'Kaksha',
@@ -21,6 +22,7 @@ class KakshaApp extends ConsumerWidget {
       theme: AppTheme.light(accent: accent),
       darkTheme: AppTheme.dark(accent: accent),
       themeMode: themeMode,
+      locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: router,
