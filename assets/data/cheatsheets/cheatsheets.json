@@ -1,0 +1,37 @@
+[
+  {
+    "id": "cs-apt-01",
+    "title": "Aptitude Core Formulas",
+    "category": "Aptitude formulas",
+    "isPinned": true,
+    "markdownContent": "# Aptitude Quick Formulas\n\n## Percentages & Profit/Loss\n- **Percentage Change** = `((New - Old) / Old) × 100`\n- **Profit %** = `(Profit / CP) × 100`\n- **SP** = `CP × (100 + Profit%) / 100`\n\n## Time, Speed & Distance\n- `Speed = Distance / Time`\n- `km/h → m/s`: multiply by `5/18`\n- `m/s → km/h`: multiply by `18/5`\n- **Average Speed (equal distances):** `2xy / (x + y)`\n\n## Compound Interest\n- `A = P(1 + r/100)^n`"
+  },
+  {
+    "id": "cs-sql-01",
+    "title": "SQL Essential Commands & Joins",
+    "category": "SQL",
+    "isPinned": true,
+    "markdownContent": "# SQL Cheatsheet\n\n## Query Execution Order\n1. `FROM` / `JOIN`\n2. `WHERE`\n3. `GROUP BY`\n4. `HAVING`\n5. `SELECT`\n6. `ORDER BY`\n7. `LIMIT`\n\n## Joins\n- **INNER JOIN:** Matching rows in both tables.\n- **LEFT JOIN:** All left rows + matching right rows (`NULL` if none).\n- **GROUP BY + HAVING:** Filter aggregated groups."
+  },
+  {
+    "id": "cs-dsa-01",
+    "title": "Big-O Complexity Cheatsheet",
+    "category": "DSA",
+    "isPinned": false,
+    "markdownContent": "# Time & Space Complexities\n\n| Algorithm | Average | Worst |\n|---|---|---|\n| Binary Search | O(log n) | O(log n) |\n| Merge Sort | O(n log n) | O(n log n) |\n| Quick Sort | O(n log n) | O(n^2) |\n| Hash Map Lookup | O(1) | O(n) |\n| BFS / DFS | O(V + E) | O(V + E) |"
+  },
+  {
+    "id": "cs-os-01",
+    "title": "Operating Systems Rapid Revision",
+    "category": "Operating Systems",
+    "isPinned": false,
+    "markdownContent": "# Operating Systems\n\n## Deadlock (4 Coffman Conditions)\n1. Mutual Exclusion\n2. Hold and Wait\n3. No Preemption\n4. Circular Wait\n\n## Scheduling\n- **FCFS:** Non-preemptive, convoy effect.\n- **SJF:** Optimal average waiting time.\n- **Round Robin:** Time quantum, fair for time-sharing."
+  },
+  {
+    "id": "cs-py-01",
+    "title": "Python Quick Reference",
+    "category": "Python",
+    "isPinned": false,
+    "markdownContent": "# Python Basics\n\n- **Mutable:** `list`, `dict`, `set`\n- **Immutable:** `int`, `str`, `tuple`, `frozenset`\n- **List Comprehension:** `[x*x for x in range(10) if x % 2 == 0]`\n- **Lambda:** `square = lambda x: x * x`"
+  }
+]

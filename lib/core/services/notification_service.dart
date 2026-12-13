@@ -1,0 +1,201 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/data/latest_all.dart' as tz_data;
+import 'package:timezone/timezone.dart' as tz;
+
+/// Top-level background notification action handler.
+@pragma('vm:entry-point')
+void kakshaNotificationBackgroundHandler(NotificationResponse response) {
+  debugPrint(
+    'Kaksha background notification action: ${response.actionId} payload=${response.payload}',
+  );
+}
+
+class NotificationService {
+  NotificationService._();
+  static final NotificationService instance = NotificationService._();
+
+  final FlutterLocalNotificationsPlugin _plugin =
+      FlutterLocalNotificationsPlugin();
+  bool _initialized = false;
+
+  static const String channelClasses = 'kaksha_classes';
+  static const String channelTasks = 'kaksha_tasks';
+  static const String channelExams = 'kaksha_exams';
+  static const String channelRevisions = 'kaksha_revisions';
+  static const String channelStudy = 'kaksha_study';
+
+  Future<void> init({
+    void Function(NotificationResponse)? onResponse,
+  }) async {
+    if (_initialized) return;
+    tz_data.initializeTimeZones();
+
+    const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const initSettings = InitializationSettings(android: androidInit);
+
+    await _plugin.initialize(
+      settings: initSettings,
+      onDidReceiveNotificationResponse: onResponse,
+      onDidReceiveBackgroundNotificationResponse:
+          kakshaNotificationBackgroundHandler,
+    );
+
+    final androidPlugin =
+        _plugin.resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+    if (androidPlugin != null) {
+      await androidPlugin.createNotificationChannel(
+        const AndroidNotificationChannel(
+          channelClasses,
+          'Class Reminders',
+          description: 'Upcoming lecture & lab reminders with quick attendance actions',
+          importance: Importance.high,
+        ),
+      );
+      await androidPlugin.createNotificationChannel(
+        const AndroidNotificationChannel(
+          channelTasks,
+          'Task Reminders',
+          description: 'Assignment and homework due reminders',
+          importance: Importance.high,
+        ),
+      );
+      await androidPlugin.createNotificationChannel(
+        const AndroidNotificationChannel(
+          channelExams,
+          'Exam Reminders',
+          description: 'Upcoming examination countdown alerts',
+          importance: Importance.high,
+        ),
+      );
+      await androidPlugin.createNotificationChannel(
+        const AndroidNotificationChannel(
+          channelRevisions,
+          'Revision Queue',
+          description: 'Spaced repetition reminders (Day 1, 3, 7, 21)',
+          importance: Importance.defaultImportance,
+        ),
+      );
+      await androidPlugin.createNotificationChannel(
+        const AndroidNotificationChannel(
+          channelStudy,
+          'Study Reminders',
+          description: 'Daily study and practice reminders',
+          importance: Importance.defaultImportance,
+        ),
+      );
+    }
+
+    _initialized = true;
+  }
+
+  /// Requests Android 13+ notification permission only when invoked by user.
+  Future<bool> requestPermission() async {
+    final androidPlugin =
+        _plugin.resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+    if (androidPlugin == null) return true;
+    return await androidPlugin.requestNotificationsPermission() ?? false;
+  }
+
+  /// Deterministic positive 31-bit notification ID from entity key.
+  static int deterministicId(String entityType, String entityId,
+      [String suffix = '']) {
+    final input = '$entityType:$entityId:$suffix';
+    var hash = 0x811c9dc5;
+    for (final code in input.codeUnits) {
+      hash ^= code;
+      hash = (hash * 0x01000193) & 0x7FFFFFFF;
+    }
+    return hash == 0 ? 1 : hash;
+  }
+
+  Future<void> scheduleReminder({
+    required int id,
+    required String channelId,
+    required String channelName,
+    required String title,
+    required String body,
+    required DateTime scheduledAtLocal,
+    Map<String, dynamic>? payload,
+    List<AndroidNotificationAction>? actions,
+  }) async {
+    if (!_initialized) return;
+    if (scheduledAtLocal.isBefore(DateTime.now())) return;
+
+    final androidPlugin =
+        _plugin.resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+
+    var scheduleMode = AndroidScheduleMode.inexactAllowWhileIdle;
+    if (androidPlugin != null) {
+      final canExact =
+          await androidPlugin.canScheduleExactNotifications() ?? false;
+      if (canExact) {
+        scheduleMode = AndroidScheduleMode.exactAllowWhileIdle;
+      }
+    }
+
+    final tzDate = tz.TZDateTime.from(scheduledAtLocal, tz.local);
+
+    await _plugin.zonedSchedule(
+      id: id,
+      title: title,
+      body: body,
+      scheduledDate: tzDate,
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          channelId,
+          channelName,
+          importance: Importance.high,
+          priority: Priority.high,
+          actions: actions,
+        ),
+      ),
+      androidScheduleMode: scheduleMode,
+      payload: payload == null ? null : jsonEncode(payload),
+    );
+  }
+
+  Future<void> scheduleClassReminder({
+    required String slotId,
+    required String subjectId,
+    required String subjectName,
+    required String room,
+    required DateTime classStartLocal,
+    required int minutesBefore,
+  }) async {
+    final triggerAt = classStartLocal.subtract(Duration(minutes: minutesBefore));
+    final id = deterministicId('class', slotId, triggerAt.toIso8601String());
+    await scheduleReminder(
+      id: id,
+      channelId: channelClasses,
+      channelName: 'Class Reminders',
+      title: '$subjectName in $minutesBefore min',
+      body: room.isEmpty ? 'Tap to mark attendance' : 'Room $room • Tap to mark attendance',
+      scheduledAtLocal: triggerAt,
+      payload: {
+        'route': '/classes/attendance/$subjectId',
+        'subjectId': subjectId,
+        'slotId': slotId,
+      },
+      actions: const [
+        AndroidNotificationAction('mark_present', 'Present'),
+        AndroidNotificationAction('mark_absent', 'Absent'),
+      ],
+    );
+  }
+
+  Future<void> cancel(int id) async {
+    if (!_initialized) return;
+    await _plugin.cancel(id: id);
+  }
+
+  Future<void> cancelAll() async {
+    if (!_initialized) return;
+    await _plugin.cancelAll();
+  }
+}

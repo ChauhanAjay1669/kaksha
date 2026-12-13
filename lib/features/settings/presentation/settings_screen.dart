@@ -1,0 +1,305 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+
+import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_spacing.dart';
+import '../../../core/services/notification_service.dart';
+import '../../../core/widgets/kaksha_card.dart';
+import '../../../shared/providers/app_providers.dart';
+
+class SettingsScreen extends ConsumerWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final themeMode = ref.watch(themeModeProvider);
+    final accent = ref.watch(accentProvider);
+    final reducedMotion = ref.watch(reducedMotionProvider);
+    final prefs = ref.watch(preferencesServiceProvider);
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Settings')),
+      body: ListView(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        children: [
+          Text('Appearance', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.sm),
+          KakshaCard(
+            child: Column(
+              children: [
+                ListTile(
+                  title: const Text('Theme Mode'),
+                  trailing: DropdownButton<ThemeMode>(
+                    value: themeMode,
+                    items: const [
+                      DropdownMenuItem(
+                          value: ThemeMode.system, child: Text('System')),
+                      DropdownMenuItem(
+                          value: ThemeMode.light, child: Text('Light')),
+                      DropdownMenuItem(
+                          value: ThemeMode.dark, child: Text('Dark')),
+                    ],
+                    onChanged: (m) {
+                      if (m != null) {
+                        ref.read(themeModeProvider.notifier).setThemeMode(m);
+                      }
+                    },
+                  ),
+                ),
+                const Divider(),
+                ListTile(
+                  title: const Text('Accent Theme'),
+                  trailing: DropdownButton<KakshaAccent>(
+                    value: accent,
+                    items: KakshaAccent.values
+                        .map((a) =>
+                            DropdownMenuItem(value: a, child: Text(a.label)))
+                        .toList(),
+                    onChanged: (a) {
+                      if (a != null) {
+                        ref.read(accentProvider.notifier).setAccent(a);
+                      }
+                    },
+                  ),
+                ),
+                const Divider(),
+                SwitchListTile(
+                  title: const Text('Reduced Motion'),
+                  subtitle: const Text('Minimize UI animations'),
+                  value: reducedMotion,
+                  onChanged: (v) => ref
+                      .read(reducedMotionProvider.notifier)
+                      .setReducedMotion(v),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Text('Notifications', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.sm),
+          KakshaCard(
+            child: ListTile(
+              leading: const Icon(Icons.notifications_outlined),
+              title: const Text('Enable Local Reminders'),
+              subtitle: const Text(
+                'Requests Android notification permission if not yet granted.',
+              ),
+              onTap: () async {
+                final granted =
+                    await NotificationService.instance.requestPermission();
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(granted
+                          ? 'Notifications enabled.'
+                          : 'Notification permission denied.'),
+                    ),
+                  );
+                }
+              },
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Text('Data & Backup', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.sm),
+          KakshaCard(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.download_outlined),
+                  title: const Text('Export JSON Backup'),
+                  subtitle: const Text('Save local workspace to Documents'),
+                  onTap: () => _exportBackup(context, ref),
+                ),
+                const Divider(),
+                ListTile(
+                  leading: const Icon(Icons.restore_outlined),
+                  title: const Text('Restore JSON Backup'),
+                  subtitle: const Text('Validates schema before restoring'),
+                  onTap: () => _importBackup(context, ref),
+                ),
+                const Divider(),
+                ListTile(
+                  leading: const Icon(Icons.delete_forever_outlined),
+                  title: const Text('Delete All Local Data'),
+                  onTap: () => _confirmClearData(context, ref),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Text('Privacy & About',
+              style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.sm),
+          KakshaCard(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.privacy_tip_outlined),
+                  title: const Text('Privacy Policy'),
+                  onTap: () => _showInfoDialog(
+                    context,
+                    'Privacy Policy',
+                    'Kaksha is offline-first and privacy-first. Your subjects, '
+                        'attendance, tasks, exams, and notes stay on your device. '
+                        'No analytics or personal data are collected or uploaded.',
+                  ),
+                ),
+                const Divider(),
+                ListTile(
+                  leading: const Icon(Icons.security_outlined),
+                  title: const Text('Permission Information'),
+                  onTap: () => _showInfoDialog(
+                    context,
+                    'Permissions',
+                    'Notifications are used strictly for local class, task, '
+                        'exam, and revision reminders. Exact alarm permission is '
+                        'optional and falls back cleanly to inexact scheduling.',
+                  ),
+                ),
+                const Divider(),
+                ListTile(
+                  leading: const Icon(Icons.info_outline),
+                  title: const Text('About Kaksha'),
+                  subtitle: const Text('Plan Smart. Learn Better. Grow Faster.'),
+                  onTap: () => showAboutDialog(
+                    context: context,
+                    applicationName: 'Kaksha',
+                    applicationVersion: '1.0.0 (Phase 1)',
+                    children: [
+                      Text('Language: English (Default)'),
+                      Text('Admin Local PIN: ${prefs.adminLocalPin}'),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _exportBackup(BuildContext context, WidgetRef ref) async {
+    try {
+      final jsonStr = await ref.read(backupServiceProvider).exportToJson();
+      final dir = await getApplicationDocumentsDirectory();
+      final ts = DateTime.now().toIso8601String().replaceAll(':', '-');
+      final file = File(p.join(dir.path, 'kaksha_backup_$ts.json'));
+      await file.writeAsString(jsonStr);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Backup saved: ${file.path}')),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Export failed: $e')),
+        );
+      }
+    }
+  }
+
+  Future<void> _importBackup(BuildContext context, WidgetRef ref) async {
+    final files = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['json'],
+    );
+    if (files.isEmpty) return;
+    if (!context.mounted) return;
+
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Restore Backup?'),
+        content: const Text(
+          'This replaces current local records after validating the backup file.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Restore'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+
+    try {
+      final f = files.first;
+      if (f.path == null) return;
+      final jsonStr = await File(f.path!).readAsString();
+      await ref.read(backupServiceProvider).importFromJson(jsonStr);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Backup restored successfully.')),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Restore failed (data preserved): $e')),
+        );
+      }
+    }
+  }
+
+  Future<void> _confirmClearData(BuildContext context, WidgetRef ref) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete All Local Data?'),
+        content: const Text(
+          'All subjects, timetable slots, attendance logs, tasks, and exams will be permanently deleted.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirm == true) {
+      await ref
+          .read(appDatabaseProvider)
+          .clearAllUserData(keepBundledContent: true);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Local user data deleted.')),
+        );
+      }
+    }
+  }
+
+  void _showInfoDialog(BuildContext context, String title, String body) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(title),
+        content: Text(body),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -1,0 +1,96 @@
+[
+  {
+    "id": "qset-cs-01",
+    "title": "CS Core & Placement Technical",
+    "description": "Core interview questions covering DSA, DBMS, SQL, OS, CN, Python, and OOP.",
+    "category": "cs_core",
+    "topic": "Data Structures, DBMS & OS",
+    "difficulty": "medium",
+    "questions": [
+      {
+        "id": "q-cs-01",
+        "questionText": "What is the worst-case time complexity of binary search on a sorted array of n elements?",
+        "options": ["O(n)", "O(log n)", "O(n log n)", "O(1)"],
+        "correctIndex": 1,
+        "explanation": "Binary search halves the search space on every comparison, yielding O(log n) worst-case time.",
+        "marks": 1.0,
+        "negativeMarks": 0.25,
+        "difficulty": "easy",
+        "topic": "Data Structures and Algorithms",
+        "source": "Kaksha CS Bank"
+      },
+      {
+        "id": "q-cs-02",
+        "questionText": "Which SQL clause is used to filter groups created by GROUP BY?",
+        "options": ["WHERE", "HAVING", "ORDER BY", "DISTINCT"],
+        "correctIndex": 1,
+        "explanation": "WHERE filters individual rows before grouping; HAVING filters aggregated groups after GROUP BY.",
+        "marks": 1.0,
+        "negativeMarks": 0.25,
+        "difficulty": "easy",
+        "topic": "SQL",
+        "source": "Kaksha CS Bank"
+      },
+      {
+        "id": "q-cs-03",
+        "questionText": "Which of the following is NOT one of the four Coffman conditions for deadlock?",
+        "options": ["Mutual Exclusion", "Hold and Wait", "Preemption", "Circular Wait"],
+        "correctIndex": 2,
+        "explanation": "The four conditions are Mutual Exclusion, Hold and Wait, No Preemption, and Circular Wait.",
+        "marks": 1.0,
+        "negativeMarks": 0.25,
+        "difficulty": "medium",
+        "topic": "Operating Systems",
+        "source": "Kaksha CS Bank"
+      },
+      {
+        "id": "q-cs-04",
+        "questionText": "At which OSI layer does the TCP protocol operate?",
+        "options": ["Network Layer", "Transport Layer", "Session Layer", "Data Link Layer"],
+        "correctIndex": 1,
+        "explanation": "TCP and UDP operate at Layer 4 (Transport Layer) of the OSI model.",
+        "marks": 1.0,
+        "negativeMarks": 0.25,
+        "difficulty": "easy",
+        "topic": "Computer Networks",
+        "source": "Kaksha CS Bank"
+      },
+      {
+        "id": "q-cs-05",
+        "questionText": "In Python, which data structure is immutable?",
+        "options": ["list", "dict", "set", "tuple"],
+        "correctIndex": 3,
+        "explanation": "A tuple cannot be modified after creation, whereas list, dict, and set are mutable.",
+        "marks": 1.0,
+        "negativeMarks": 0.25,
+        "difficulty": "easy",
+        "topic": "Python",
+        "source": "Kaksha CS Bank"
+      },
+      {
+        "id": "q-cs-06",
+        "questionText": "Which normal form eliminates transitive functional dependencies?",
+        "options": ["1NF", "2NF", "3NF", "4NF"],
+        "correctIndex": 2,
+        "explanation": "Third Normal Form (3NF) requires 2NF plus no transitive dependencies of non-prime attributes on candidate keys.",
+        "marks": 1.0,
+        "negativeMarks": 0.25,
+        "difficulty": "medium",
+        "topic": "DBMS",
+        "source": "Kaksha CS Bank"
+      },
+      {
+        "id": "q-cs-07",
+        "questionText": "Which OOP principle allows a subclass to provide a specific implementation of a method already defined in its superclass?",
+        "options": ["Encapsulation", "Method Overriding", "Abstraction", "Composition"],
+        "correctIndex": 1,
+        "explanation": "Method overriding enables runtime polymorphism by redefining a parent class method in a child class.",
+        "marks": 1.0,
+        "negativeMarks": 0.25,
+        "difficulty": "easy",
+        "topic": "OOP",
+        "source": "Kaksha CS Bank"
+      }
+    ]
+  }
+]

@@ -1,0 +1,79 @@
+[
+  {
+    "id": "rm-placement",
+    "title": "Placement Preparation",
+    "description": "Complete 12-step campus & off-campus placement readiness roadmap.",
+    "category": "placement",
+    "steps": [
+      {"id": "rm-p-1", "title": "Aptitude Fundamentals", "description": "Percentages, Profit & Loss, Time & Work, TSD, Permutations, Probability.", "estimatedMinutes": 180, "relatedQuestionSetId": "qset-apt-01"},
+      {"id": "rm-p-2", "title": "Logical Reasoning", "description": "Series, Coding-Decoding, Blood Relations, Seating Arrangement, Syllogisms.", "estimatedMinutes": 150, "relatedQuestionSetId": "qset-rea-01"},
+      {"id": "rm-p-3", "title": "Verbal Ability", "description": "Grammar rules, Reading Comprehension, Sentence Correction, Vocabulary.", "estimatedMinutes": 120, "relatedQuestionSetId": "qset-rea-01"},
+      {"id": "rm-p-4", "title": "Programming Fundamentals", "description": "Variables, loops, recursion, pointers/references, and time complexity.", "estimatedMinutes": 240, "relatedQuestionSetId": "qset-cs-01"},
+      {"id": "rm-p-5", "title": "Data Structures and Algorithms", "description": "Arrays, Strings, Linked Lists, Stacks, Queues, Trees, Graphs, DP.", "estimatedMinutes": 600, "relatedQuestionSetId": "qset-cs-01"},
+      {"id": "rm-p-6", "title": "DBMS and SQL", "description": "ER diagrams, Normalization (1NF–BCNF), ACID, Joins, Window Functions.", "estimatedMinutes": 180, "relatedQuestionSetId": "qset-cs-01"},
+      {"id": "rm-p-7", "title": "Operating Systems", "description": "Processes, Threads, CPU Scheduling, Deadlocks, Virtual Memory.", "estimatedMinutes": 180, "relatedQuestionSetId": "qset-cs-01"},
+      {"id": "rm-p-8", "title": "Computer Networks", "description": "OSI/TCP-IP, HTTP/HTTPS, DNS, TCP vs UDP, Subnetting.", "estimatedMinutes": 150, "relatedQuestionSetId": "qset-cs-01"},
+      {"id": "rm-p-9", "title": "OOP Concepts", "description": "Encapsulation, Inheritance, Polymorphism, Abstraction, SOLID principles.", "estimatedMinutes": 120, "relatedQuestionSetId": "qset-cs-01"},
+      {"id": "rm-p-10", "title": "Interview Preparation", "description": "STAR behavioral answers, project deep-dives, system design basics.", "estimatedMinutes": 180},
+      {"id": "rm-p-11", "title": "Resume Preparation", "description": "1-page ATS-friendly resume with quantified impact bullets.", "estimatedMinutes": 90},
+      {"id": "rm-p-12", "title": "Mock Interviews", "description": "Timed coding + HR mock rounds with peer or mentor feedback.", "estimatedMinutes": 180}
+    ]
+  },
+  {
+    "id": "rm-python",
+    "title": "Python Developer",
+    "description": "Step-by-step path from Python syntax to NumPy, Pandas, and real projects.",
+    "category": "python",
+    "steps": [
+      {"id": "rm-py-1", "title": "Python Basics", "description": "Interpreter, syntax, indentation, REPL, virtual environments.", "estimatedMinutes": 60},
+      {"id": "rm-py-2", "title": "Variables and Data Types", "description": "int, float, str, bool, type casting, f-strings.", "estimatedMinutes": 90},
+      {"id": "rm-py-3", "title": "Conditions and Loops", "description": "if/elif/else, for/while, range, comprehensions.", "estimatedMinutes": 120},
+      {"id": "rm-py-4", "title": "Functions", "description": "def, *args, **kwargs, lambda, decorators.", "estimatedMinutes": 120},
+      {"id": "rm-py-5", "title": "Lists, Tuples and Dictionaries", "description": "Slicing, mutability, hashing, set operations.", "estimatedMinutes": 150},
+      {"id": "rm-py-6", "title": "OOP", "description": "Classes, __init__, dunder methods, inheritance.", "estimatedMinutes": 180},
+      {"id": "rm-py-7", "title": "Exception Handling", "description": "try/except/else/finally, custom exceptions.", "estimatedMinutes": 90},
+      {"id": "rm-py-8", "title": "File Handling", "description": "with open(), CSV, JSON serialization.", "estimatedMinutes": 90},
+      {"id": "rm-py-9", "title": "Modules", "description": "pip, packages, standard library (os, datetime, collections).", "estimatedMinutes": 90},
+      {"id": "rm-py-10", "title": "NumPy", "description": "ndarrays, broadcasting, vectorized math.", "estimatedMinutes": 180},
+      {"id": "rm-py-11", "title": "Pandas", "description": "DataFrames, filtering, groupby, merging.", "estimatedMinutes": 240},
+      {"id": "rm-py-12", "title": "Projects", "description": "CLI tool, REST API with FastAPI, or data pipeline.", "estimatedMinutes": 360}
+    ]
+  },
+  {
+    "id": "rm-data",
+    "title": "Data Analyst",
+    "description": "Master Excel, SQL, Python, EDA, visualization, and Power BI.",
+    "category": "data_analyst",
+    "steps": [
+      {"id": "rm-da-1", "title": "Excel", "description": "Pivot tables, XLOOKUP, conditional formatting, formulas.", "estimatedMinutes": 180},
+      {"id": "rm-da-2", "title": "SQL", "description": "SELECT, JOINs, CTEs, Window functions, aggregations.", "estimatedMinutes": 240},
+      {"id": "rm-da-3", "title": "Python", "description": "Core Python syntax, functions, and data structures.", "estimatedMinutes": 180},
+      {"id": "rm-da-4", "title": "NumPy", "description": "Numerical arrays and descriptive statistics.", "estimatedMinutes": 120},
+      {"id": "rm-da-5", "title": "Pandas", "description": "Loading CSV/SQL, indexing, reshaping.", "estimatedMinutes": 240},
+      {"id": "rm-da-6", "title": "Data Cleaning", "description": "Missing values, outliers, type normalization.", "estimatedMinutes": 150},
+      {"id": "rm-da-7", "title": "Exploratory Data Analysis", "description": "Distributions, correlations, hypothesis testing.", "estimatedMinutes": 180},
+      {"id": "rm-da-8", "title": "Matplotlib", "description": "Line, bar, scatter, histogram plots.", "estimatedMinutes": 120},
+      {"id": "rm-da-9", "title": "Power BI", "description": "Data modeling, DAX basics, interactive dashboards.", "estimatedMinutes": 240},
+      {"id": "rm-da-10", "title": "Portfolio Projects", "description": "End-to-end business case studies with insights.", "estimatedMinutes": 360},
+      {"id": "rm-da-11", "title": "Interview Preparation", "description": "SQL live coding, guesstimates, metric design.", "estimatedMinutes": 180}
+    ]
+  },
+  {
+    "id": "rm-web",
+    "title": "Web Development",
+    "description": "Full-stack web development from HTML/CSS to React, Node.js, and MongoDB.",
+    "category": "web",
+    "steps": [
+      {"id": "rm-w-1", "title": "HTML", "description": "Semantic tags, forms, accessibility, SEO basics.", "estimatedMinutes": 120},
+      {"id": "rm-w-2", "title": "CSS", "description": "Flexbox, Grid, responsive breakpoints, variables.", "estimatedMinutes": 180},
+      {"id": "rm-w-3", "title": "JavaScript", "description": "DOM, ES6+, async/await, closures, fetch.", "estimatedMinutes": 300},
+      {"id": "rm-w-4", "title": "React", "description": "Components, hooks, state management, routing.", "estimatedMinutes": 360},
+      {"id": "rm-w-5", "title": "Node.js", "description": "Event loop, npm, modules, file & stream APIs.", "estimatedMinutes": 180},
+      {"id": "rm-w-6", "title": "Express", "description": "Middleware, routing, error handling.", "estimatedMinutes": 180},
+      {"id": "rm-w-7", "title": "MongoDB", "description": "Documents, Mongoose schemas, aggregation.", "estimatedMinutes": 180},
+      {"id": "rm-w-8", "title": "REST APIs", "description": "HTTP verbs, status codes, pagination, validation.", "estimatedMinutes": 150},
+      {"id": "rm-w-9", "title": "Authentication", "description": "JWT, password hashing (bcrypt), RBAC.", "estimatedMinutes": 150},
+      {"id": "rm-w-10", "title": "Full-stack projects", "description": "Deploy complete production apps with CI.", "estimatedMinutes": 480}
+    ]
+  }
+]

@@ -1,0 +1,89 @@
+[
+  {
+    "id": "qset-rea-01",
+    "title": "Logical Reasoning & Verbal Mix",
+    "description": "Practice series, coding-decoding, blood relations, grammar, and vocabulary.",
+    "category": "reasoning",
+    "topic": "Logical Reasoning",
+    "difficulty": "medium",
+    "questions": [
+      {
+        "id": "q-rea-01",
+        "questionText": "Find the next number in the series: 2, 6, 12, 20, 30, ?",
+        "options": ["40", "42", "44", "38"],
+        "correctIndex": 1,
+        "explanation": "Differences are +4, +6, +8, +10, so next is +12: 30 + 12 = 42.",
+        "marks": 1.0,
+        "negativeMarks": 0.25,
+        "difficulty": "easy",
+        "topic": "Number Series",
+        "source": "Kaksha Placement Bank"
+      },
+      {
+        "id": "q-rea-02",
+        "questionText": "If 'STUDY' is coded as 'TUVEZ', how is 'CLASS' coded in the same pattern?",
+        "options": ["DMBTT", "DMBTU", "DKBTT", "DLBTT"],
+        "correctIndex": 0,
+        "explanation": "Each letter is shifted forward by +1 in the alphabet: C->D, L->M, A->B, S->T, S->T.",
+        "marks": 1.0,
+        "negativeMarks": 0.25,
+        "difficulty": "easy",
+        "topic": "Coding-Decoding",
+        "source": "Kaksha Placement Bank"
+      },
+      {
+        "id": "q-rea-03",
+        "questionText": "Pointing to a photograph, Asha said, 'He is the son of my grandfather's only son.' How is the boy in the photograph related to Asha?",
+        "options": ["Cousin", "Brother", "Uncle", "Nephew"],
+        "correctIndex": 1,
+        "explanation": "Grandfather's only son is Asha's father. Father's son is Asha's brother.",
+        "marks": 1.0,
+        "negativeMarks": 0.25,
+        "difficulty": "easy",
+        "topic": "Blood Relations",
+        "source": "Kaksha Placement Bank"
+      },
+      {
+        "id": "q-rea-04",
+        "questionText": "Rohan walks 4 km North, then turns Right and walks 3 km. How far is he from his starting point?",
+        "options": ["7 km", "5 km", "6 km", "4 km"],
+        "correctIndex": 1,
+        "explanation": "By Pythagoras theorem, distance = sqrt(4^2 + 3^2) = sqrt(16 + 9) = 5 km.",
+        "marks": 1.0,
+        "negativeMarks": 0.25,
+        "difficulty": "easy",
+        "topic": "Direction Sense",
+        "source": "Kaksha Placement Bank"
+      },
+      {
+        "id": "q-ver-01",
+        "questionText": "Choose the grammatically correct sentence:",
+        "options": [
+          "Neither of the students have submitted their assignment.",
+          "Neither of the students has submitted his or her assignment.",
+          "Neither of the student has submitted their assignment.",
+          "Neither of the students are submitting the assignment."
+        ],
+        "correctIndex": 1,
+        "explanation": "'Neither' is singular and takes a singular verb ('has').",
+        "marks": 1.0,
+        "negativeMarks": 0.25,
+        "difficulty": "medium",
+        "topic": "Grammar",
+        "source": "Kaksha Placement Bank"
+      },
+      {
+        "id": "q-ver-02",
+        "questionText": "Choose the synonym closest in meaning to 'PRAGMATIC':",
+        "options": ["Idealistic", "Practical", "Stubborn", "Careless"],
+        "correctIndex": 1,
+        "explanation": "'Pragmatic' means dealing with things sensibly and realistically (practical).",
+        "marks": 1.0,
+        "negativeMarks": 0.25,
+        "difficulty": "medium",
+        "topic": "Vocabulary",
+        "source": "Kaksha Placement Bank"
+      }
+    ]
+  }
+]
