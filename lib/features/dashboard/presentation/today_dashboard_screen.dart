@@ -5,9 +5,11 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../app/localization/app_localizations.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/helpers/attendance_calculator.dart';
+import '../../../core/services/native_bridge_service.dart';
 import '../../../core/widgets/kaksha_card.dart';
 import '../../../database/app_database.dart';
 import '../../../shared/providers/app_providers.dart';
@@ -16,10 +18,10 @@ import '../../tasks/presentation/quick_add_task_sheet.dart';
 class TodayDashboardScreen extends ConsumerWidget {
   const TodayDashboardScreen({super.key});
 
-  String _greeting(int hour) {
-    if (hour < 12) return 'Good Morning';
-    if (hour < 17) return 'Good Afternoon';
-    return 'Good Evening';
+  String _greeting(AppLocalizations l10n, int hour) {
+    if (hour < 12) return l10n.greetingMorning;
+    if (hour < 17) return l10n.greetingAfternoon;
+    return l10n.greetingEvening;
   }
 
   String _formatMinutes(int totalMinutes) {
@@ -32,6 +34,7 @@ class TodayDashboardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final tokens = context.kakshaColors;
     final cs = Theme.of(context).colorScheme;
     final profile = ref.watch(userProfileProvider).value;
@@ -65,6 +68,18 @@ class TodayDashboardScreen extends ConsumerWidget {
         .take(3)
         .toList();
 
+    // Sync Android Home Screen Widgets whenever Today Dashboard builds.
+    NativeBridgeService.instance.updateHomeWidgets(
+      todayClassesSummary: todaySlots.isEmpty
+          ? l10n.emptyNoClassesToday
+          : '${todaySlots.length} classes today${nextSlot != null ? ' • Next ${_formatMinutes(nextSlot.startTimeMinutes)}' : ''}',
+      nextTaskTitle: pendingTasks.isEmpty
+          ? l10n.emptyNoTasks
+          : pendingTasks.first.title,
+      focusSummary: 'Tap to start Pomodoro',
+      progressSummary: '$completedTodayTasks / $totalTasks tasks done',
+    );
+
     return Scaffold(
       appBar: AppBar(
         title: Row(
@@ -84,7 +99,7 @@ class TodayDashboardScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${_greeting(now.hour)}, ${profile?.displayName ?? 'Student'}',
+                    '${_greeting(l10n, now.hour)}, ${profile?.displayName ?? 'Student'}',
                     style: Theme.of(context).textTheme.titleLarge,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -114,7 +129,8 @@ class TodayDashboardScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
           // Quick Actions (Always accessible in 1-2 taps)
-          Text('Quick Actions', style: Theme.of(context).textTheme.titleMedium),
+          Text(l10n.quickActionsTitle,
+              style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: AppSpacing.sm),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -122,31 +138,31 @@ class TodayDashboardScreen extends ConsumerWidget {
               children: [
                 _QuickChip(
                   icon: Icons.add_task_rounded,
-                  label: 'Add Task',
+                  label: l10n.actionAddTask,
                   onTap: () => showQuickAddTaskSheet(context),
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 _QuickChip(
                   icon: Icons.bolt_rounded,
-                  label: 'Quick Drill',
+                  label: l10n.actionQuickDrill,
                   onTap: () => context.push('/study/practice/quick-drill'),
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 _QuickChip(
                   icon: Icons.how_to_reg_outlined,
-                  label: 'Subjects',
+                  label: l10n.navClasses,
                   onTap: () => context.go('/classes'),
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 _QuickChip(
                   icon: Icons.note_add_outlined,
-                  label: 'Cheatsheets',
+                  label: l10n.actionAddNote,
                   onTap: () => context.push('/study/cheatsheets'),
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 _QuickChip(
                   icon: Icons.calculate_outlined,
-                  label: 'CGPA',
+                  label: l10n.actionCgpa,
                   onTap: () => context.push('/study/cgpa'),
                 ),
               ],

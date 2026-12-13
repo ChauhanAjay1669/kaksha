@@ -130,7 +130,7 @@ final visibleDashboardCardsProvider =
 // Reactive DB Streams
 final userProfileProvider = StreamProvider<UserProfile?>((ref) {
   final db = ref.watch(appDatabaseProvider);
-  return db.select(db.userProfiles).watchSingleOrNull();
+  return db.select(db.userProfiles).watch().map((rows) => rows.firstOrNull);
 });
 
 final subjectsStreamProvider = StreamProvider<List<Subject>>((ref) {

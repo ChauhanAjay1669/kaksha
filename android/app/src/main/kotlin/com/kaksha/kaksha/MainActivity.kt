@@ -2,6 +2,7 @@ package com.kaksha.kaksha
 
 import android.app.AppOpsManager
 import android.app.NotificationManager
+import android.app.usage.UsageStatsManager
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
@@ -67,6 +68,7 @@ class MainActivity : FlutterActivity() {
                         addCategory(Intent.CATEGORY_LAUNCHER)
                     }
                     val apps = pm.queryIntentActivities(intent, 0)
+                        .filter { it.activityInfo.packageName != packageName }
                         .map {
                             mapOf(
                                 "packageName" to it.activityInfo.packageName,
@@ -74,7 +76,11 @@ class MainActivity : FlutterActivity() {
                             )
                         }
                         .distinctBy { it["packageName"] }
+                        .sortedBy { it["label"]?.lowercase() }
                     result.success(apps)
+                }
+                "checkBlockedForeground" -> {
+                    result.success(getBlockedForegroundPackage())
                 }
                 else -> result.notImplemented()
             }
@@ -125,6 +131,20 @@ class MainActivity : FlutterActivity() {
                 result.notImplemented()
             }
         }
+    }
+
+    private fun getBlockedForegroundPackage(): String? {
+        if (!hasUsageStatsAccess()) return null
+        val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        if (!prefs.getBoolean(KEY_BLOCKER_ACTIVE, false)) return null
+        val blocked = prefs.getStringSet(KEY_BLOCKED_PACKAGES, emptySet()) ?: emptySet()
+        if (blocked.isEmpty()) return null
+
+        val usm = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
+        val end = System.currentTimeMillis()
+        val stats = usm.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, end - 10_000L, end)
+        val recent = stats?.maxByOrNull { it.lastTimeUsed }?.packageName ?: return null
+        return if (blocked.contains(recent)) recent else null
     }
 
     private fun hasUsageStatsAccess(): Boolean {

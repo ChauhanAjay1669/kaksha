@@ -253,9 +253,21 @@ class SettingsScreen extends ConsumerWidget {
   Future<void> _exportBackup(BuildContext context, WidgetRef ref) async {
     try {
       final jsonStr = await ref.read(backupServiceProvider).exportToJson();
-      final dir = await getApplicationDocumentsDirectory();
       final ts = DateTime.now().toIso8601String().replaceAll(':', '-');
-      final file = File(p.join(dir.path, 'kaksha_backup_$ts.json'));
+      final fileName = 'kaksha_backup_$ts.json';
+      final savedPath = await FilePicker.saveFile(
+        dialogTitle: 'Save Kaksha Backup',
+        fileName: fileName,
+        bytes: utf8.encode(jsonStr),
+      );
+      if (savedPath != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Backup saved: $savedPath')),
+        );
+        return;
+      }
+      final dir = await getApplicationDocumentsDirectory();
+      final file = File(p.join(dir.path, fileName));
       await file.writeAsString(jsonStr);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

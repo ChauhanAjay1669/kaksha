@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../app/theme/app_spacing.dart';
+import '../../../core/services/notification_service.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/kaksha_card.dart';
 import '../../../database/app_database.dart';
@@ -238,11 +239,12 @@ class ExamsScreen extends ConsumerWidget {
                     if (title.isEmpty) return;
                     final maxM = double.tryParse(marksCtrl.text) ?? 100.0;
                     final now = DateTime.now().toUtc();
+                    final examId = const Uuid().v4();
                     await ref.read(appDatabaseProvider).into(
                           ref.read(appDatabaseProvider).exams,
                         ).insert(
                           ExamsCompanion.insert(
-                            id: const Uuid().v4(),
+                            id: examId,
                             subjectId: Value(subjectId),
                             title: title,
                             examDateTime: examDate.toUtc(),
@@ -254,6 +256,15 @@ class ExamsScreen extends ConsumerWidget {
                             updatedAt: now,
                           ),
                         );
+                    if (ref
+                        .read(preferencesServiceProvider)
+                        .notificationsEnabled) {
+                      await NotificationService.instance.scheduleExamReminders(
+                        examId: examId,
+                        title: title,
+                        examLocal: examDate,
+                      );
+                    }
                     if (ctx.mounted) Navigator.pop(ctx);
                   },
                   child: const Text('Save Exam'),

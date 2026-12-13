@@ -189,6 +189,48 @@ class NotificationService {
     );
   }
 
+  Future<void> scheduleTaskReminder({
+    required String taskId,
+    required String title,
+    required DateTime dueLocal,
+  }) async {
+    final triggerAt = dueLocal.subtract(const Duration(minutes: 30));
+    final scheduleAt =
+        triggerAt.isAfter(DateTime.now()) ? triggerAt : dueLocal;
+    await scheduleReminder(
+      id: deterministicId('task', taskId),
+      channelId: channelTasks,
+      channelName: 'Task Reminders',
+      title: 'Task Due Soon',
+      body: title,
+      scheduledAtLocal: scheduleAt,
+      payload: {'route': '/tasks/$taskId', 'taskId': taskId},
+    );
+  }
+
+  Future<void> scheduleExamReminders({
+    required String examId,
+    required String title,
+    required DateTime examLocal,
+  }) async {
+    const offsets = [
+      (Duration(days: 7), '7d', 'in 7 days'),
+      (Duration(days: 1), '1d', 'tomorrow'),
+      (Duration(hours: 1), '1h', 'in 1 hour'),
+    ];
+    for (final (offset, tag, label) in offsets) {
+      await scheduleReminder(
+        id: deterministicId('exam', examId, tag),
+        channelId: channelExams,
+        channelName: 'Exam Reminders',
+        title: 'Exam $label: $title',
+        body: 'Tap to open syllabus & revision tracker',
+        scheduledAtLocal: examLocal.subtract(offset),
+        payload: {'route': '/exams/$examId', 'examId': examId},
+      );
+    }
+  }
+
   Future<void> cancel(int id) async {
     if (!_initialized) return;
     await _plugin.cancel(id: id);

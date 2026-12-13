@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../app/theme/app_spacing.dart';
+import '../../../core/services/notification_service.dart';
 import '../../../database/app_database.dart';
 import '../../../shared/providers/app_providers.dart';
 
@@ -47,9 +48,10 @@ class _QuickAddTaskSheetState extends ConsumerState<_QuickAddTaskSheet> {
     if (title.isEmpty) return;
     final db = ref.read(appDatabaseProvider);
     final now = DateTime.now().toUtc();
+    final taskId = const Uuid().v4();
     await db.into(db.tasks).insert(
           TasksCompanion.insert(
-            id: const Uuid().v4(),
+            id: taskId,
             subjectId: Value(_subjectId),
             title: title,
             dueDateTime: Value(_dueDateTime?.toUtc()),
@@ -59,6 +61,14 @@ class _QuickAddTaskSheetState extends ConsumerState<_QuickAddTaskSheet> {
             updatedAt: now,
           ),
         );
+    if (_dueDateTime != null &&
+        ref.read(preferencesServiceProvider).notificationsEnabled) {
+      await NotificationService.instance.scheduleTaskReminder(
+        taskId: taskId,
+        title: title,
+        dueLocal: _dueDateTime!,
+      );
+    }
     if (mounted) Navigator.pop(context);
   }
 

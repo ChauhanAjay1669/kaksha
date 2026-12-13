@@ -513,32 +513,102 @@ class _BlockedAppsScreenState extends ConsumerState<BlockedAppsScreen> {
         stream: db.select(db.blockedApps).watch(),
         builder: (context, snap) {
           final apps = snap.data ?? [];
-          if (apps.isEmpty) {
-            return const Center(
-              child: Text('Tap "Add Social/Game Presets" to start blocking.'),
-            );
-          }
-          return ListView.separated(
+          return ListView(
             padding: const EdgeInsets.all(AppSpacing.lg),
-            itemCount: apps.length,
-            separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
-            itemBuilder: (ctx, i) {
-              final app = apps[i];
-              return KakshaCard(
-                child: SwitchListTile(
-                  title: Text(app.appLabel),
-                  subtitle: Text('${app.packageName} • ${app.category}'),
-                  value: app.isEnabled,
-                  onChanged: (v) async {
-                    await (db.update(db.blockedApps)
-                          ..where((a) => a.id.equals(app.id)))
-                        .write(BlockedAppsCompanion(isEnabled: Value(v)));
-                  },
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => _pickInstalledApp(context, db),
+                      icon: const Icon(Icons.apps),
+                      label: const Text('Pick Installed App'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              if (apps.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.only(top: 40),
+                  child: Center(
+                    child: Text(
+                      'Tap "Pick Installed App" or "Add Social/Game Presets" to block distracting apps.',
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                )
+              else
+                ...apps.map(
+                  (app) => Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                    child: KakshaCard(
+                      child: SwitchListTile(
+                        title: Text(app.appLabel),
+                        subtitle: Text('${app.packageName} • ${app.category}'),
+                        value: app.isEnabled,
+                        onChanged: (v) async {
+                          await (db.update(db.blockedApps)
+                                ..where((a) => a.id.equals(app.id)))
+                              .write(BlockedAppsCompanion(isEnabled: Value(v)));
+                        },
+                      ),
+                    ),
+                  ),
                 ),
-              );
-            },
+            ],
           );
         },
+      ),
+    );
+  }
+
+  Future<void> _pickInstalledApp(BuildContext context, AppDatabase db) async {
+    final installed = await NativeBridgeService.instance.getInstalledApps();
+    if (!context.mounted) return;
+    if (installed.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No launchable apps returned on this platform.'),
+        ),
+      );
+      return;
+    }
+    await showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Select App to Block'),
+        content: SizedBox(
+          width: double.maxFinite,
+          height: 360,
+          child: ListView.builder(
+            itemCount: installed.length,
+            itemBuilder: (_, i) {
+              final app = installed[i];
+              return ListTile(
+                title: Text(app.label),
+                subtitle: Text(app.packageName),
+                onTap: () async {
+                  await db.into(db.blockedApps).insertOnConflictUpdate(
+                        BlockedAppsCompanion.insert(
+                          id: app.packageName,
+                          packageName: app.packageName,
+                          appLabel: app.label,
+                          category: const Value('custom'),
+                        ),
+                      );
+                  if (ctx.mounted) Navigator.pop(ctx);
+                },
+              );
+            },
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Close'),
+          ),
+        ],
       ),
     );
   }

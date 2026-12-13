@@ -84,6 +84,14 @@ class NativeBridgeService {
     } on MissingPluginException {}
   }
 
+  Future<String?> checkBlockedForeground() async {
+    try {
+      return await _blockerChannel.invokeMethod<String>('checkBlockedForeground');
+    } on MissingPluginException {
+      return null;
+    }
+  }
+
   Future<List<InstalledAppInfo>> getInstalledApps() async {
     try {
       final raw = await _blockerChannel.invokeMethod<List<dynamic>>(

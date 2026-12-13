@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/localization/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../shared/providers/app_providers.dart';
 
@@ -10,16 +11,16 @@ class KakshaShell extends ConsumerWidget {
 
   final StatefulNavigationShell navigationShell;
 
-  static const _destinations = [
-    (Icons.today_outlined, Icons.today_rounded, 'Today'),
-    (Icons.calendar_view_week_outlined, Icons.calendar_view_week_rounded, 'Classes'),
-    (Icons.check_circle_outline, Icons.check_circle_rounded, 'Tasks'),
-    (Icons.assignment_outlined, Icons.assignment_rounded, 'Exams'),
-    (Icons.menu_book_outlined, Icons.menu_book_rounded, 'Study'),
-  ];
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final destinations = [
+      (Icons.today_outlined, Icons.today_rounded, l10n.navToday),
+      (Icons.calendar_view_week_outlined, Icons.calendar_view_week_rounded, l10n.navClasses),
+      (Icons.check_circle_outline, Icons.check_circle_rounded, l10n.navTasks),
+      (Icons.assignment_outlined, Icons.assignment_rounded, l10n.navExams),
+      (Icons.menu_book_outlined, Icons.menu_book_rounded, l10n.navStudy),
+    ];
     final tokens = context.kakshaColors;
     final cs = Theme.of(context).colorScheme;
     final reducedMotion = ref.watch(reducedMotionProvider) ||
@@ -38,8 +39,8 @@ class KakshaShell extends ConsumerWidget {
           child: SizedBox(
             height: 64,
             child: Row(
-              children: List.generate(_destinations.length, (index) {
-                final (icon, activeIcon, label) = _destinations[index];
+              children: List.generate(destinations.length, (index) {
+                final (icon, activeIcon, label) = destinations[index];
                 final selected = currentIndex == index;
                 return Expanded(
                   child: InkWell(
